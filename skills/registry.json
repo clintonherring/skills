@@ -72,6 +72,11 @@
                 "abstract": "Browse and manage database records via NocoDB MCP servers. Covers two bases -- OpenSAR (default, cloud_sample + opens..."
             },
             {
+                "path": "skills://custom/notam-portal-pull",
+                "name": "notam-portal-pull",
+                "abstract": "Pull Valid NOTAMs from the LVNL NOTAM Portal into cloud_sample.notaminbox via the OpenSAR NocoDB MCP. Captcha handoff to Clinton; Runtime Secrets for login."
+            },
+            {
                 "path": "skills://custom/ticket-reviewer",
                 "name": "ticket-reviewer",
                 "abstract": "Review Jira tickets that are in Review status assigned to the current user. Use this skill whenever the user asks to ..."
