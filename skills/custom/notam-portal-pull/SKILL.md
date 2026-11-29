@@ -30,8 +30,8 @@ Cursor expects a human to clear captchas. You do not solve them.
 
 ## Do
 
-1. Open the LVNL NOTAM Portal login page. Log in with the secrets.
-2. Open **Valid NOTAMs** only.
+1. Open https://hbs-notamportal.ixosystem.eu/notams (or https://hbs-notamportal.ixosystem.eu/ then `/notams`). Log in with the secrets.
+2. Stay on **Valid NOTAMs** only.
 3. Note the total the portal shows. That is `expected_total`.
 4. Choose a `pull_id` as a UTC stamp, e.g. `2026-11-29T2155Z`. Same value on every row of this pull.
 5. Go through every page of the list. For each notice, copy the visible ICAO text unchanged, from the header line `(M4686/26 NOTAMN` (or similar) through the closing `)`.
