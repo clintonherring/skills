@@ -9,6 +9,11 @@ Copy the Valid NOTAMs list into `cloud_sample.notaminbox` (one notice per row). 
 
 Inbox contract and import commands: [references/inbox-contract.md](references/inbox-contract.md).
 
+## Portal URL
+
+- Direct: https://hbs-notamportal.ixosystem.eu/notams
+- Or open https://hbs-notamportal.ixosystem.eu/ then go to `/notams`
+
 ## Credentials
 
 - Read `NOTAMPORTAL_USERNAME` and `NOTAMPORTAL_PASSWORD` from Cloud Agent Runtime Secrets only.

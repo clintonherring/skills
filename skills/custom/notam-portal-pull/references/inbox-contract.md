@@ -1,5 +1,8 @@
 # notaminbox contract
 
+Portal: https://hbs-notamportal.ixosystem.eu/notams  
+(or https://hbs-notamportal.ixosystem.eu/ then `/notams`)
+
 MySQL: `cloud_sample.notaminbox`  
 NocoDB (OpenSAR base): table id `me2vc7yz9a8xmhk` (confirm with `getTablesList` if unsure)
 
