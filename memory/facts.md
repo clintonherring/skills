@@ -1,6 +1,6 @@
 # Durable facts
 
-<!-- Long-lived project truths. Synced from NocoDB Agent Memory → facts table. -->
+<!-- Repo facts. -->
 
 | Key | Value | Updated |
 | --- | --- | --- |

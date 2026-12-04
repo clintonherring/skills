@@ -6,7 +6,10 @@
   "files": {
     "now": "memory/NOW.md",
     "facts": "memory/facts.md",
-    "decisions": "memory/decisions.md"
+    "decisions": "memory/decisions.md",
+    "overall_now": "memory/overall/NOW.md",
+    "overall_facts": "memory/overall/facts.md",
+    "overall_decisions": "memory/overall/decisions.md"
   },
   "nocodb": {
     "base_url_env": "NOCODB_BASE_URL",
@@ -16,8 +19,10 @@
     "now_table_env": "NOCODB_NOW_TABLE",
     "now_table": "mn7hsjdbx0uiwh7",
     "project": "clintonherring/skills",
+    "overall_project": "overall",
     "auto_push_decisions": true,
     "auto_push_now": true,
+    "auto_push_facts": true,
     "push_timeout_sec": 20
   }
 }

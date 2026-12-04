@@ -9,14 +9,15 @@ Repo files are the source of truth across models and Cloud Agents.
 
 ## Always
 
-- Treat `memory/NOW.md` as current intent (≤ ~80 lines). Update it when the goal or next action changes.
-- Put durable truths in `memory/facts.md`; put choices in `memory/decisions.md` (newest first).
+- Classify each write: clear repo → `memory/`; unclear / cross-repo → `memory/overall/` (default overall when unsure).
+- Treat `memory/NOW.md` (or overall NOW) as current intent (≤ ~80 lines). Update it when the goal or next action changes.
+- Put durable truths in the matching `facts.md`; put choices in the matching `decisions.md` (newest first).
 - For large work, use `tasks/<slug>/state.md` and put the slug in `tasks/ACTIVE`.
 - Do not rely on Cursor Memories for cross-model or Cloud Agent continuity.
 
 ## After compaction
 
-Hooks reinject a budgeted bundle headed **Restored project memory** on the next tool call. Prefer that reinjected NOW over stale chat summary when they disagree.
+Local hooks: push-all → pull-diff (overall + this Project) → reinject. Prefer reinjected NOW over stale chat summary when they disagree. Cloud Agents: MCP-query Agent Memory and fill local files.
 
 ## When unsure
 

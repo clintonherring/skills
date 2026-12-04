@@ -56,6 +56,7 @@ class StandIn(BaseHTTPRequestHandler):
                         {"title": "Value"},
                         {"title": "Updated"},
                         {"title": "Source"},
+                        {"title": "Project"},
                     ]
                 },
             )
@@ -100,14 +101,18 @@ class StandIn(BaseHTTPRequestHandler):
             self._send(
                 200,
                 {
-                    "list": [
-                        {
-                            "Key": "repo",
-                            "Value": "skills",
-                            "Updated": "2026-09-23",
-                            "Source": "test",
-                        }
-                    ]
+                    "list": StandIn.store.get(
+                        "facts",
+                        [
+                            {
+                                "Key": "repo",
+                                "Value": "skills",
+                                "Updated": "2026-09-23",
+                                "Source": "test",
+                                "Project": "clintonherring/skills",
+                            }
+                        ],
+                    )
                 },
             )
             return
@@ -125,6 +130,7 @@ class StandIn(BaseHTTPRequestHandler):
             return
         body = self._read_json()
         for key, store_key in (
+            ("facts_tbl", "facts"),
             ("decisions_tbl", "decisions"),
             ("now_tbl", "now"),
         ):
@@ -149,6 +155,7 @@ class StandIn(BaseHTTPRequestHandler):
             return
         body = self._read_json()
         for key, store_key in (
+            ("facts_tbl", "facts"),
             ("decisions_tbl", "decisions"),
             ("now_tbl", "now"),
         ):
@@ -205,7 +212,7 @@ class NocoSyncTests(unittest.TestCase):
         backup = facts_path.read_text(encoding="utf-8")
         self.addCleanup(facts_path.write_text, backup, "utf-8")
         cfg = nocodb_sync.load_cfg()
-        self.assertEqual(nocodb_sync.cmd_pull_facts(cfg), 0)
+        self.assertEqual(nocodb_sync.cmd_pull_facts(cfg, scope="repo"), 0)
         text = facts_path.read_text(encoding="utf-8")
         self.assertIn("skills", text)
         self.assertIn("repo", text)
@@ -214,7 +221,7 @@ class NocoSyncTests(unittest.TestCase):
         import nocodb_sync
 
         cfg = nocodb_sync.load_cfg()
-        self.assertEqual(nocodb_sync.cmd_push_decisions(cfg), 0)
+        self.assertEqual(nocodb_sync.cmd_push_decisions(cfg, scope="repo"), 0)
         self.assertTrue(StandIn.store.get("decisions"))
 
     def test_push_decisions_upserts_no_duplicates(self) -> None:
@@ -233,11 +240,11 @@ class NocoSyncTests(unittest.TestCase):
             encoding="utf-8",
         )
         cfg = nocodb_sync.load_cfg()
-        self.assertEqual(nocodb_sync.cmd_push_decisions(cfg), 0)
+        self.assertEqual(nocodb_sync.cmd_push_decisions(cfg, scope="repo"), 0)
         self.assertEqual(len(StandIn.store.get("decisions", [])), 1)
 
         # Second push with same identity must not create another row.
-        self.assertEqual(nocodb_sync.cmd_push_decisions(cfg), 0)
+        self.assertEqual(nocodb_sync.cmd_push_decisions(cfg, scope="repo"), 0)
         self.assertEqual(len(StandIn.store.get("decisions", [])), 1)
 
         # Rationale change updates in place.
@@ -250,7 +257,7 @@ class NocoSyncTests(unittest.TestCase):
 """,
             encoding="utf-8",
         )
-        self.assertEqual(nocodb_sync.cmd_push_decisions(cfg), 0)
+        self.assertEqual(nocodb_sync.cmd_push_decisions(cfg, scope="repo"), 0)
         rows = StandIn.store.get("decisions", [])
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0].get("Rationale"), "Updated rationale")
@@ -263,15 +270,75 @@ class NocoSyncTests(unittest.TestCase):
         self.addCleanup(now_path.write_text, backup, "utf-8")
         now_path.write_text("# NOW\n\nSnapshot A\n", encoding="utf-8")
         cfg = nocodb_sync.load_cfg()
-        self.assertEqual(nocodb_sync.cmd_push_now(cfg, source="test"), 0)
+        self.assertEqual(nocodb_sync.cmd_push_now(cfg, source="test", scope="repo"), 0)
         self.assertEqual(len(StandIn.store.get("now", [])), 1)
-        self.assertEqual(nocodb_sync.cmd_push_now(cfg, source="test"), 0)
+        self.assertEqual(nocodb_sync.cmd_push_now(cfg, source="test", scope="repo"), 0)
         self.assertEqual(len(StandIn.store.get("now", [])), 1)
         now_path.write_text("# NOW\n\nSnapshot B\n", encoding="utf-8")
-        self.assertEqual(nocodb_sync.cmd_push_now(cfg, source="test"), 0)
+        self.assertEqual(nocodb_sync.cmd_push_now(cfg, source="test", scope="repo"), 0)
         rows = StandIn.store.get("now", [])
         self.assertEqual(len(rows), 1)
         self.assertIn("Snapshot B", rows[0].get("Content", ""))
+
+    def test_pull_diff_fills_missing_fact(self) -> None:
+        import nocodb_sync
+
+        StandIn.store["facts"] = [
+            {
+                "Key": "remote_only",
+                "Value": "from_noco",
+                "Updated": "2026-12-04T00:00:00+00:00",
+                "Project": "clintonherring/skills",
+            }
+        ]
+        facts_path = ROOT / "memory" / "facts.md"
+        backup = facts_path.read_text(encoding="utf-8")
+        self.addCleanup(facts_path.write_text, backup, "utf-8")
+        facts_path.write_text(
+            """# Durable facts
+
+| Key | Value | Updated |
+| --- | --- | --- |
+| keep_me | local | 2026-01-01 |
+""",
+            encoding="utf-8",
+        )
+        cfg = nocodb_sync.load_cfg()
+        self.assertEqual(nocodb_sync.cmd_pull_diff(cfg, scope="repo"), 0)
+        text = facts_path.read_text(encoding="utf-8")
+        self.assertIn("remote_only", text)
+        self.assertIn("keep_me", text)
+
+    def test_merge_decisions_keeps_local_only(self) -> None:
+        import nocodb_sync
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "decisions.md"
+            path.write_text(
+                """# Recent decisions
+
+| Date | Decision | Rationale |
+| --- | --- | --- |
+| 2026-01-01 | Local only | Keep |
+""",
+                encoding="utf-8",
+            )
+            added = nocodb_sync.merge_decisions_local(
+                path,
+                [
+                    {
+                        "Date": "2026-02-01",
+                        "Decision": "Remote only",
+                        "Rationale": "Fill",
+                    }
+                ],
+                overall=False,
+            )
+            self.assertEqual(added, 1)
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("Local only", text)
+            self.assertIn("Remote only", text)
 
     def test_token_required(self) -> None:
         import nocodb_sync

@@ -110,7 +110,12 @@ def estimate_tokens(text: str, chars_per_token: float) -> int:
     return max(1, int(len(text) / max(chars_per_token, 1)))
 
 
+def _file_from_cfg(cfg: dict[str, Any], key: str, default: str) -> str:
+    return str(cfg.get("files", {}).get(key) or default).replace("\\", "/")
+
+
 def build_restore_bundle(root: Path | None = None, cfg: dict[str, Any] | None = None) -> str:
+    """Repo memory first, then overall; truncate from the end within budget."""
     root = root or repo_root()
     cfg = cfg or load_config(root)
     files = cfg.get("files", {})
@@ -119,11 +124,8 @@ def build_restore_bundle(root: Path | None = None, cfg: dict[str, Any] | None = 
     budget_chars = int(budget * cpt)
 
     sections: list[tuple[str, str]] = []
-    now_path = root / files.get("now", "memory/NOW.md")
-    facts_path = root / files.get("facts", "memory/facts.md")
-    decisions_path = root / files.get("decisions", "memory/decisions.md")
 
-    now = read_text(now_path)
+    now = read_text(root / _file_from_cfg(cfg, "now", "memory/NOW.md"))
     if now:
         sections.append(("NOW (current intent)", now))
 
@@ -131,19 +133,34 @@ def build_restore_bundle(root: Path | None = None, cfg: dict[str, Any] | None = 
     if task:
         sections.append(("Active task state", task))
 
-    facts = read_text(facts_path)
+    facts = read_text(root / _file_from_cfg(cfg, "facts", "memory/facts.md"))
     if facts:
         sections.append(("Durable facts", facts))
 
-    decisions = read_text(decisions_path)
+    decisions = read_text(root / _file_from_cfg(cfg, "decisions", "memory/decisions.md"))
     if decisions:
         sections.append(("Recent decisions", decisions))
+
+    overall_now = read_text(root / _file_from_cfg(cfg, "overall_now", "memory/overall/NOW.md"))
+    if overall_now:
+        sections.append(("NOW (overall)", overall_now))
+
+    overall_facts = read_text(
+        root / _file_from_cfg(cfg, "overall_facts", "memory/overall/facts.md")
+    )
+    if overall_facts:
+        sections.append(("Durable facts (overall)", overall_facts))
+
+    overall_decisions = read_text(
+        root / _file_from_cfg(cfg, "overall_decisions", "memory/overall/decisions.md")
+    )
+    if overall_decisions:
+        sections.append(("Recent decisions (overall)", overall_decisions))
 
     if not sections:
         return ""
 
     parts: list[str] = ["## Restored project memory", ""]
-    used = estimate_tokens("\n".join(parts), cpt) * cpt  # rough char budget tracking
     used = len("\n".join(parts))
 
     for title, body in sections:
@@ -186,18 +203,54 @@ def relative_posix(path: str, root: Path) -> str:
         return path.replace("\\", "/")
 
 
+def _matches_cfg_file(path: str, root: Path, cfg: dict[str, Any], key: str, default: str) -> bool:
+    rel_cfg = _file_from_cfg(cfg, key, default)
+    rel = relative_posix(path, root)
+    return rel == rel_cfg or rel.endswith("/" + rel_cfg)
+
+
 def is_decisions_path(path: str, root: Path, cfg: dict[str, Any] | None = None) -> bool:
     cfg = cfg or load_config(root)
-    decisions_rel = str(cfg.get("files", {}).get("decisions", "memory/decisions.md")).replace("\\", "/")
-    rel = relative_posix(path, root)
-    return rel == decisions_rel or rel.endswith("/" + decisions_rel)
+    return _matches_cfg_file(path, root, cfg, "decisions", "memory/decisions.md") or _matches_cfg_file(
+        path, root, cfg, "overall_decisions", "memory/overall/decisions.md"
+    )
 
 
 def is_now_path(path: str, root: Path, cfg: dict[str, Any] | None = None) -> bool:
     cfg = cfg or load_config(root)
-    now_rel = str(cfg.get("files", {}).get("now", "memory/NOW.md")).replace("\\", "/")
+    return _matches_cfg_file(path, root, cfg, "now", "memory/NOW.md") or _matches_cfg_file(
+        path, root, cfg, "overall_now", "memory/overall/NOW.md"
+    )
+
+
+def is_facts_path(path: str, root: Path, cfg: dict[str, Any] | None = None) -> bool:
+    cfg = cfg or load_config(root)
+    return _matches_cfg_file(path, root, cfg, "facts", "memory/facts.md") or _matches_cfg_file(
+        path, root, cfg, "overall_facts", "memory/overall/facts.md"
+    )
+
+
+def memory_scope_for_path(path: str, root: Path, cfg: dict[str, Any] | None = None) -> str | None:
+    """Return 'overall', 'repo', or None."""
+    cfg = cfg or load_config(root)
     rel = relative_posix(path, root)
-    return rel == now_rel or rel.endswith("/" + now_rel)
+    for key, default in (
+        ("overall_now", "memory/overall/NOW.md"),
+        ("overall_facts", "memory/overall/facts.md"),
+        ("overall_decisions", "memory/overall/decisions.md"),
+    ):
+        target = _file_from_cfg(cfg, key, default)
+        if rel == target or rel.endswith("/" + target):
+            return "overall"
+    for key, default in (
+        ("now", "memory/NOW.md"),
+        ("facts", "memory/facts.md"),
+        ("decisions", "memory/decisions.md"),
+    ):
+        target = _file_from_cfg(cfg, key, default)
+        if rel == target or rel.endswith("/" + target):
+            return "repo"
+    return None
 
 
 def nocodb_env_ready(cfg: dict[str, Any]) -> bool:
@@ -231,7 +284,7 @@ def _run_nocodb_cmd(
     script = root / "scripts" / "nocodb_sync.py"
     if not script.is_file():
         return False
-    timeout = float(cfg.get("nocodb", {}).get("push_timeout_sec") or 20)
+    timeout = float(cfg.get("nocodb", {}).get("push_timeout_sec") or 45)
     cmd = [sys.executable, str(script), command, *(extra_args or [])]
     try:
         proc = subprocess.run(
@@ -258,15 +311,35 @@ def try_push_decisions(
     cfg: dict[str, Any] | None = None,
     *,
     reason: str = "",
+    scope: str = "repo",
 ) -> bool:
-    """Best-effort upsert of decisions.md → NocoDB. Never raises; returns True on success."""
     root = root or repo_root()
     cfg = cfg or load_config(root)
     if cfg.get("nocodb", {}).get("auto_push_decisions", True) is False:
         return False
     if not nocodb_env_ready(cfg):
         return False
-    return _run_nocodb_cmd(root, cfg, "push-decisions", reason=reason)
+    return _run_nocodb_cmd(
+        root, cfg, "push-decisions", reason=reason, extra_args=["--scope", scope]
+    )
+
+
+def try_push_facts(
+    root: Path | None = None,
+    cfg: dict[str, Any] | None = None,
+    *,
+    reason: str = "",
+    scope: str = "repo",
+) -> bool:
+    root = root or repo_root()
+    cfg = cfg or load_config(root)
+    if cfg.get("nocodb", {}).get("auto_push_facts", True) is False:
+        return False
+    if not nocodb_env_ready(cfg):
+        return False
+    return _run_nocodb_cmd(
+        root, cfg, "push-facts", reason=reason, extra_args=["--scope", scope]
+    )
 
 
 def try_push_now(
@@ -275,8 +348,8 @@ def try_push_now(
     *,
     reason: str = "",
     source: str = "desktop",
+    scope: str = "repo",
 ) -> bool:
-    """Best-effort NOW.md snapshot → NocoDB. Never raises; returns True on success."""
     root = root or repo_root()
     cfg = cfg or load_config(root)
     if cfg.get("nocodb", {}).get("auto_push_now", True) is False:
@@ -288,5 +361,42 @@ def try_push_now(
         cfg,
         "push-now",
         reason=reason,
-        extra_args=["--source", source],
+        extra_args=["--source", source, "--scope", scope],
+    )
+
+
+def try_push_all(
+    root: Path | None = None,
+    cfg: dict[str, Any] | None = None,
+    *,
+    reason: str = "",
+    source: str = "desktop",
+    scope: str = "all",
+) -> bool:
+    root = root or repo_root()
+    cfg = cfg or load_config(root)
+    if not nocodb_env_ready(cfg):
+        return False
+    return _run_nocodb_cmd(
+        root,
+        cfg,
+        "push-all",
+        reason=reason,
+        extra_args=["--source", source, "--scope", scope],
+    )
+
+
+def try_pull_diff(
+    root: Path | None = None,
+    cfg: dict[str, Any] | None = None,
+    *,
+    reason: str = "",
+    scope: str = "all",
+) -> bool:
+    root = root or repo_root()
+    cfg = cfg or load_config(root)
+    if not nocodb_env_ready(cfg):
+        return False
+    return _run_nocodb_cmd(
+        root, cfg, "pull-diff", reason=reason, extra_args=["--scope", scope]
     )

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""afterFileEdit: mark conversation dirty until a memory checkpoint."""
+"""afterFileEdit: push touched memory files; mark dirty for other edits."""
 
 from __future__ import annotations
 
@@ -14,12 +14,15 @@ from _lib import (  # noqa: E402
     conversation_id,
     emit,
     is_decisions_path,
+    is_facts_path,
     is_now_path,
     load_config,
+    memory_scope_for_path,
     read_stdin_json,
     repo_root,
     set_flag,
     try_push_decisions,
+    try_push_facts,
     try_push_now,
 )
 
@@ -49,13 +52,22 @@ def main() -> int:
         if path and not is_memory_path(path, root):
             set_flag(root, cfg, conversation_id(payload), "dirty_edits")
         conv = conversation_id(payload)
+        scope = memory_scope_for_path(path, root, cfg) if path else None
+        push_scope = scope or "repo"
+
         if path and is_decisions_path(path, root, cfg):
             set_flag(root, cfg, conv, "decisions_touched")
-            if try_push_decisions(root, cfg, reason="afterFileEdit"):
+            if try_push_decisions(root, cfg, reason="afterFileEdit", scope=push_scope):
                 clear_flag(root, cfg, conv, "decisions_touched")
+        if path and is_facts_path(path, root, cfg):
+            set_flag(root, cfg, conv, "facts_touched")
+            if try_push_facts(root, cfg, reason="afterFileEdit", scope=push_scope):
+                clear_flag(root, cfg, conv, "facts_touched")
         if path and is_now_path(path, root, cfg):
             set_flag(root, cfg, conv, "now_touched")
-            if try_push_now(root, cfg, reason="afterFileEdit", source="desktop"):
+            if try_push_now(
+                root, cfg, reason="afterFileEdit", source="desktop", scope=push_scope
+            ):
                 clear_flag(root, cfg, conv, "now_touched")
         emit({})
     except Exception:

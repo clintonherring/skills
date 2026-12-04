@@ -34,12 +34,25 @@ class HookLifecycleTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix="memkit-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
+        # Hooks must fail open without talking to a live/dead Noco stand-in.
+        for key in (
+            "NOCODB_BASE_URL",
+            "NOCODB_TOKEN",
+            "NOCODB_FACTS_TABLE",
+            "NOCODB_DECISIONS_TABLE",
+            "NOCODB_NOW_TABLE",
+        ):
+            os.environ.pop(key, None)
         # Isolate state dir inside tmp by copying minimal kit.
         for rel in (
             "memory.config.json",
             "memory/NOW.md",
             "memory/facts.md",
             "memory/decisions.md",
+            "memory/overall/NOW.md",
+            "memory/overall/facts.md",
+            "memory/overall/decisions.md",
+            "scripts/nocodb_sync.py",
             ".cursor/hooks/_lib.py",
             ".cursor/hooks/pre_compact.py",
             ".cursor/hooks/post_tool_use.py",
@@ -49,7 +62,8 @@ class HookLifecycleTests(unittest.TestCase):
             src = ROOT / rel
             dst = self.tmp / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
+            if src.is_file():
+                shutil.copy2(src, dst)
         cfg = json.loads((self.tmp / "memory.config.json").read_text(encoding="utf-8"))
         cfg["state_dir"] = str(self.tmp / "state")
         (self.tmp / "memory.config.json").write_text(json.dumps(cfg), encoding="utf-8")
@@ -115,6 +129,9 @@ class HookLifecycleTests(unittest.TestCase):
         (self.tmp / "memory" / "facts.md").write_text(
             "# facts\n" + ("FACTLINE\n" * 200), encoding="utf-8"
         )
+        (self.tmp / "memory" / "overall" / "NOW.md").write_text(
+            "# overall\nOVERALL_NOW_MARKER\n", encoding="utf-8"
+        )
         bundle = build_restore_bundle(self.tmp, cfg)
         self.assertIn("UNIQUE_NOW_MARKER", bundle)
         # Facts may be truncated/omitted but NOW must appear before facts heading content loss
@@ -122,6 +139,9 @@ class HookLifecycleTests(unittest.TestCase):
         fact_idx = bundle.find("FACTLINE")
         if fact_idx != -1:
             self.assertLess(now_idx, fact_idx)
+        overall_idx = bundle.find("OVERALL_NOW_MARKER")
+        if overall_idx != -1:
+            self.assertLess(now_idx, overall_idx)
 
     def test_budget_limit(self) -> None:
         sys.path.insert(0, str(self.hooks))

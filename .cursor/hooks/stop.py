@@ -18,7 +18,9 @@ from _lib import (  # noqa: E402
     read_stdin_json,
     repo_root,
     set_flag,
+    try_push_all,
     try_push_decisions,
+    try_push_facts,
     try_push_now,
 )
 
@@ -33,13 +35,22 @@ def main() -> int:
         if status != "completed":
             emit({})
             return 0
-        # Backup: retry upserts only if memory files were edited and not yet synced.
         if has_flag(root, cfg, conv, "decisions_touched"):
-            if try_push_decisions(root, cfg, reason="stop"):
+            if try_push_decisions(root, cfg, reason="stop", scope="all"):
                 clear_flag(root, cfg, conv, "decisions_touched")
+        if has_flag(root, cfg, conv, "facts_touched"):
+            if try_push_facts(root, cfg, reason="stop", scope="all"):
+                clear_flag(root, cfg, conv, "facts_touched")
         if has_flag(root, cfg, conv, "now_touched"):
-            if try_push_now(root, cfg, reason="stop", source="desktop"):
+            if try_push_now(root, cfg, reason="stop", source="desktop", scope="all"):
                 clear_flag(root, cfg, conv, "now_touched")
+        # Last-resort full push if any memory sync flag remains
+        if (
+            has_flag(root, cfg, conv, "decisions_touched")
+            or has_flag(root, cfg, conv, "facts_touched")
+            or has_flag(root, cfg, conv, "now_touched")
+        ):
+            try_push_all(root, cfg, reason="stop-fallback", scope="all")
         if not has_flag(root, cfg, conv, "dirty_edits"):
             emit({})
             return 0
@@ -51,9 +62,8 @@ def main() -> int:
         emit(
             {
                 "followup_message": (
-                    "Memory checkpoint: update `memory/NOW.md` (and promote durable "
-                    "items to `memory/facts.md` / `memory/decisions.md` if needed) "
-                    "before this session's context is compacted."
+                    "Memory checkpoint: update `memory/NOW.md` or `memory/overall/` "
+                    "(and promote durable items to facts/decisions) before compaction."
                 )
             }
         )

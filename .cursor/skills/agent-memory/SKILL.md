@@ -16,16 +16,37 @@ description: >-
 | This skill | Procedure: when/what to write, promote, sync | On demand |
 | Hooks in `.cursor/hooks.json` | Enforcement: restore after compact, checkpoint nag | Automatic |
 
-A skill alone is not enough. Hooks reinject memory after compaction:
+## Scope routing (required on every write)
 
-```
-preCompact  → write per-conversation needs_restore flag
-              (compaction runs; transcript becomes a summary)
-postToolUse → see flag → inject NOW + task state + facts + decisions
-              (budget ~3000 tokens, NOW first) → clear flag
-```
+Before writing NOW / facts / decisions, classify:
 
-`preCompact` can only return `user_message` (not model context). That is why restore happens on `postToolUse` / `postToolUseFailure`.
+- **Clear repo** in play → that repo’s `memory/` (`nocodb.project` in `memory.config.json`)
+- **No clear repo**, or **unclear** → `memory/overall/` (`Project=overall`)
+
+Ask once only if mis-routing would be costly; default is **overall**.
+
+| Path | NocoDB `Project` |
+| --- | --- |
+| `memory/NOW.md`, `facts.md`, `decisions.md` | this repo |
+| `memory/overall/NOW.md`, `facts.md`, `decisions.md` | `overall` |
+
+## Client split
+
+| Client | NocoDB access | Compact / session fill |
+| --- | --- | --- |
+| **Local Cursor** | Python hooks + `scripts/nocodb_sync.py` | Automatic: preCompact `push-all` → postToolUse `pull-diff` (compare+fill) → reinject |
+| **Cloud Agents** | **MCP** `NocoDB Base - Agent Memory` | Skill-driven: query `{overall, this project}`, compare to local md, write fills, continue |
+
+Hooks cannot call MCP. Same tables and compare+fill rules for both.
+
+## Compaction contract
+
+1. **Pull** NOW / facts / decisions for `Project` in `{overall, this repo}`
+2. **Compare** to local markdown
+3. **Fill** missing or newer remote rows (never delete local-only rows)
+4. **Use** filled local files (hook reinject or Cloud continues with updated files)
+
+Restore order (budget ~3000 tokens, truncate from end): repo NOW → task → repo facts → repo decisions → overall NOW → overall facts → overall decisions.
 
 ## Files
 
@@ -34,17 +55,18 @@ postToolUse → see flag → inject NOW + task state + facts + decisions
 | `memory/NOW.md` | Current goal, constraints, next action (≤ ~80 lines) |
 | `memory/facts.md` | Durable project truths |
 | `memory/decisions.md` | Recent decisions, newest first |
+| `memory/overall/*` | Cross-repo NOW / facts / decisions |
 | `memory/vault/` | Portable `ecc.memory.v1` entries (`scripts/memory_vault.py`) |
 | `memory/sessions/` | Save/resume session handoff files |
 | `tasks/ACTIVE` | Optional one-line slug |
 | `tasks/<slug>/state.md` | Overflow task state |
-| `memory.config.json` | Budgets + NocoDB env var names |
+| `memory.config.json` | Budgets + NocoDB env var names + `overall_project` |
 
 ## When to write
 
-1. **Goal shift** → rewrite `memory/NOW.md`.
-2. **Durable discovery** → add a row to `memory/facts.md`.
-3. **Choice made** → prepend to `memory/decisions.md`.
+1. **Goal shift** → rewrite the right NOW (`memory/` or `memory/overall/`).
+2. **Durable discovery** → add a row to the right `facts.md`.
+3. **Choice made** → prepend to the right `decisions.md`.
 4. **Cross-agent handoff / lesson** → `python3 scripts/memory_vault.py save|handoff` (see `unified-memory`).
 5. **End of session** → `save-session` skill + NOW checkpoint (stop-hook may remind once).
 6. **Before phase change** → `strategic-compact` (write to disk first).
@@ -53,7 +75,7 @@ postToolUse → see flag → inject NOW + task state + facts + decisions
 
 | Skill | Role |
 | --- | --- |
-| `unified-memory` | Vault save/search/read/handoff |
+| `unified-memory` | Vault save/search/read/handoff (files only; no NocoDB) |
 | `strategic-compact` | When to checkpoint before compaction |
 | `knowledge-ops` | Which layer to store knowledge in |
 | `save-session` / `resume-session` | Session files under `memory/sessions/` |
@@ -61,42 +83,33 @@ postToolUse → see flag → inject NOW + task state + facts + decisions
 
 ## NocoDB (Agent Memory base)
 
-One-way each direction — do not bidirectional-merge:
+One base; rows scoped by `Project`. Sync via `python3 scripts/nocodb_sync.py`:
 
-- **Pull facts (manual):** NocoDB `facts` → regenerate `memory/facts.md` cache  
-  `python3 scripts/nocodb_sync.py pull-facts`
-- **Push decisions (automatic + manual):** `memory/decisions.md` → NocoDB `decisions`  
-  - **Auto:** `afterFileEdit` on `memory/decisions.md` upserts immediately; `stop` retries if that push failed.  
-  - **Manual:** `python3 scripts/nocodb_sync.py push-decisions`  
-  - Upsert key: `Date` + `Decision` + `Project` (no duplicates; rationale updates in place).
-- **NOW snapshot (automatic + manual):** `memory/NOW.md` → NocoDB `now` (one row per project)  
-  - **Auto:** `afterFileEdit` on `memory/NOW.md` snapshots; `stop` retries if that push failed.  
-  - **Manual:** `python3 scripts/nocodb_sync.py push-now`  
-  - **Cloud session start:** `python3 scripts/nocodb_sync.py pull-now` writes the snapshot into `memory/NOW.md`  
-  - Not every keystroke forever — only when NOW is edited / stop retry. Git still owns branch history.
-- **Schema check:** `python3 scripts/nocodb_sync.py check`  
-  NocoDB silently accepts unknown column names on write (HTTP 200, blank fields).
+| Command | Role |
+| --- | --- |
+| `push-all --scope all` | Upsert facts + decisions + now (repo + overall) |
+| `push-facts` / `push-decisions` / `push-now` | Scoped upserts (`--scope repo\|overall\|all`) |
+| `pull-diff --scope all` | Compare remote → fill local md (post-compact) |
+| `pull-facts` / `pull-now` | Project-filtered pulls (no global overwrite) |
+| `check` | Schema contract vs `nocodb/tables.csv` |
 
-Toggle auto-push in `memory.config.json` → `nocodb.auto_push_decisions` / `nocodb.auto_push_now` (default `true`). Requires `NOCODB_*` env vars (`NOCODB_NOW_TABLE` or `nocodb.now_table`).
+**Local auto:** `afterFileEdit` pushes the touched scope; `preCompact` runs `push-all`; `postToolUse` runs `pull-diff` then reinjects; `stop` retries failed pushes.
 
-Env vars (see `memory.config.json`):
+**Cloud:** at session start (and after compaction if context looks thin), MCP-query facts/decisions/now for `Project` in `{overall, <memory.config.json project>}`, merge into local files using the same fill rules, then continue. Prefer MCP over relying on desktop hooks.
 
-- `NOCODB_BASE_URL` — API base, e.g. `https://app.nocodb.com/api/v2`
-- `NOCODB_TOKEN` — XC token
-- `NOCODB_FACTS_TABLE` — table id for facts
-- `NOCODB_DECISIONS_TABLE` — table id for decisions
-- `NOCODB_NOW_TABLE` — table id for NOW snapshots (or set `nocodb.now_table` in config)
+Toggle auto-push in `memory.config.json` → `nocodb.auto_push_decisions` / `auto_push_now` / `auto_push_facts` (default `true`).
 
-Create the base once with `python3 scripts/nocodb_bootstrap.py` (needs URL + token + base id) or via the NocoDB UI using `nocodb/tables.csv`.
+Env vars: `NOCODB_BASE_URL`, `NOCODB_TOKEN`, `NOCODB_FACTS_TABLE`, `NOCODB_DECISIONS_TABLE`, `NOCODB_NOW_TABLE` (or `nocodb.now_table`).
 
 ## Diagnose
 
 ```bash
 python3 scripts/memory_doctor.py
+python3 scripts/nocodb_sync.py check
 ```
 
 Hooks fail open by design; doctor reports missing config, flags, and script errors.
 
 ## Install into another repo
 
-Copy `.cursor/hooks.json`, `.cursor/hooks/`, `.cursor/rules/agent-memory.mdc`, `.cursor/skills/agent-memory/`, `memory/`, `memory.config.json`, `scripts/memory_doctor.py`, `scripts/memory_vault.py`, `scripts/nocodb_sync.py`, `scripts/nocodb_bootstrap.py`, `schemas/memory.schema.json`, and `nocodb/tables.csv`. Then run `memory_doctor.py` and `memory_vault.py init`.
+Copy `.cursor/hooks.json`, `.cursor/hooks/`, `.cursor/rules/agent-memory.mdc`, `.cursor/skills/agent-memory/`, `memory/` (including `memory/overall/`), `memory.config.json`, `scripts/memory_doctor.py`, `scripts/memory_vault.py`, `scripts/nocodb_sync.py`, `scripts/nocodb_bootstrap.py`, `schemas/memory.schema.json`, and `nocodb/tables.csv`. Set `nocodb.project` for that repo. Then run `memory_doctor.py` and `memory_vault.py init`.

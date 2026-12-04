@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""postToolUse / postToolUseFailure: reinject memory after compaction flag."""
+"""postToolUse / postToolUseFailure: pull-diff from NocoDB then reinject memory."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from _lib import (  # noqa: E402
     load_config,
     read_stdin_json,
     repo_root,
+    try_pull_diff,
 )
 
 
@@ -30,6 +31,7 @@ def main() -> int:
         if not has_flag(root, cfg, conv, "needs_restore"):
             emit({})
             return 0
+        try_pull_diff(root, cfg, reason="postToolUse", scope="all")
         bundle = build_restore_bundle(root, cfg)
         clear_flag(root, cfg, conv, "needs_restore")
         if not bundle:
