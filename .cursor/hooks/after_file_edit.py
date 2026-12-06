@@ -57,7 +57,13 @@ def main() -> int:
 
         if path and is_decisions_path(path, root, cfg):
             set_flag(root, cfg, conv, "decisions_touched")
-            if try_push_decisions(root, cfg, reason="afterFileEdit", scope=push_scope):
+            if try_push_decisions(
+                root,
+                cfg,
+                reason="afterFileEdit",
+                scope=push_scope,
+                conversation_id=conv,
+            ):
                 clear_flag(root, cfg, conv, "decisions_touched")
         if path and is_facts_path(path, root, cfg):
             set_flag(root, cfg, conv, "facts_touched")

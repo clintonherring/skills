@@ -93,9 +93,9 @@ One base; rows scoped by `Project`. Sync via `python3 scripts/nocodb_sync.py`:
 | `pull-facts` / `pull-now` | Project-filtered pulls (no global overwrite) |
 | `check` | Schema contract vs `nocodb/tables.csv` |
 
-**Local auto:** `afterFileEdit` pushes the touched scope; `preCompact` runs `push-all`; `postToolUse` runs `pull-diff` then reinjects; `stop` retries failed pushes.
+**Local auto:** `afterFileEdit` pushes the touched scope; `preCompact` runs `push-all`; `postToolUse` runs `pull-diff` then reinjects; `stop` retries failed pushes. Decision pushes pass `--conversation-id` from the hook payload so new rows get `ConversationId` stamped (updates only fill the field when remote is blank — first-writer provenance).
 
-**Cloud:** at session start (and after compaction if context looks thin), MCP-query facts/decisions/now for `Project` in `{overall, <memory.config.json project>}`, merge into local files using the same fill rules, then continue. Prefer MCP over relying on desktop hooks.
+**Cloud:** at session start (and after compaction if context looks thin), MCP-query facts/decisions/now for `Project` in `{overall, <memory.config.json project>}`, merge into local files using the same fill rules, then continue. Prefer MCP over relying on desktop hooks. When creating (or updating blank) decision rows via MCP, set `ConversationId` to the Cloud run/session id (`bc-…` or equivalent). Same-environment provenance only — desktop uuid and Cloud id are not interchangeable.
 
 Toggle auto-push in `memory.config.json` → `nocodb.auto_push_decisions` / `auto_push_now` / `auto_push_facts` (default `true`).
 

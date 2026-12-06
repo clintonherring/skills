@@ -487,13 +487,19 @@ def push_facts_for_scope(cfg: dict[str, Any], scope: str) -> int:
     return 0
 
 
-def push_decisions_for_scope(cfg: dict[str, Any], scope: str) -> int:
+def push_decisions_for_scope(
+    cfg: dict[str, Any],
+    scope: str,
+    *,
+    conversation_id: str | None = None,
+) -> int:
     client, _, decisions_id = require_client(cfg)
     path = path_for_scope(cfg, "decisions", scope)
     project = project_for_scope(cfg, scope)
     if not path.is_file():
         print(f"No decisions file at {path}")
         return 0
+    conv = (conversation_id or "").strip()
     local_rows = [
         {
             "Date": r["Date"],
@@ -528,23 +534,31 @@ def push_decisions_for_scope(cfg: dict[str, Any], scope: str) -> int:
             content_key = (row["Date"].strip(), row["Decision"].strip())
             remote = by_content.get(content_key)
         if remote is None:
-            to_create.append(row)
+            create_row = dict(row)
+            if conv:
+                create_row["ConversationId"] = conv
+            to_create.append(create_row)
             continue
         rid = remote_record_id(remote)
         if rid is None:
             continue
         remote_rationale = str(remote.get("Rationale") or "")
         remote_project = str(remote.get("Project") or "").strip()
-        if remote_rationale != row["Rationale"] or remote_project != project:
-            to_update.append(
-                {
-                    "Id": rid,
-                    "Date": row["Date"],
-                    "Decision": row["Decision"],
-                    "Rationale": row["Rationale"],
-                    "Project": project,
-                }
-            )
+        remote_conv = str(remote.get("ConversationId") or "").strip()
+        needs_content = remote_rationale != row["Rationale"] or remote_project != project
+        # First-writer provenance: stamp ConversationId only when remote is blank.
+        stamp_conv = bool(conv) and not remote_conv
+        if needs_content or stamp_conv:
+            update_row: dict[str, Any] = {
+                "Id": rid,
+                "Date": row["Date"],
+                "Decision": row["Decision"],
+                "Rationale": row["Rationale"],
+                "Project": project,
+            }
+            if stamp_conv:
+                update_row["ConversationId"] = conv
+            to_update.append(update_row)
 
     if to_create:
         client.create_records(decisions_id, to_create)
@@ -600,10 +614,15 @@ def cmd_push_facts(cfg: dict[str, Any], *, scope: str) -> int:
     return code
 
 
-def cmd_push_decisions(cfg: dict[str, Any], *, scope: str) -> int:
+def cmd_push_decisions(
+    cfg: dict[str, Any],
+    *,
+    scope: str,
+    conversation_id: str | None = None,
+) -> int:
     code = 0
     for s in scopes_from_arg(scope):
-        code = push_decisions_for_scope(cfg, s) or code
+        code = push_decisions_for_scope(cfg, s, conversation_id=conversation_id) or code
     return code
 
 
@@ -614,10 +633,16 @@ def cmd_push_now(cfg: dict[str, Any], *, source: str = "desktop", scope: str = "
     return code
 
 
-def cmd_push_all(cfg: dict[str, Any], *, source: str = "desktop", scope: str = "all") -> int:
+def cmd_push_all(
+    cfg: dict[str, Any],
+    *,
+    source: str = "desktop",
+    scope: str = "all",
+    conversation_id: str | None = None,
+) -> int:
     code = 0
     code = cmd_push_facts(cfg, scope=scope) or code
-    code = cmd_push_decisions(cfg, scope=scope) or code
+    code = cmd_push_decisions(cfg, scope=scope, conversation_id=conversation_id) or code
     code = cmd_push_now(cfg, source=source, scope=scope) or code
     return code
 
@@ -805,6 +830,11 @@ def main() -> int:
         help="Which Project scope(s) to sync (default: all for push-all/pull-diff; "
         "push-decisions/push-now historically defaulted to repo — use --scope)",
     )
+    parser.add_argument(
+        "--conversation-id",
+        default="",
+        help="Stamp decisions.ConversationId on create (and blank-only update)",
+    )
     args = parser.parse_args()
     cfg = load_cfg()
 
@@ -816,6 +846,7 @@ def main() -> int:
         # Hooks will pass --scope. For CLI convenience: push-decisions without flag = all
         # after this upgrade (safer for overall). Keep as given.
         pass
+    conversation_id = str(args.conversation_id or "").strip() or None
 
     if args.command == "check":
         return cmd_check(cfg)
@@ -824,13 +855,18 @@ def main() -> int:
     if args.command == "push-facts":
         return cmd_push_facts(cfg, scope=scope)
     if args.command == "push-decisions":
-        return cmd_push_decisions(cfg, scope=scope)
+        return cmd_push_decisions(cfg, scope=scope, conversation_id=conversation_id)
     if args.command == "push-now":
         return cmd_push_now(cfg, source=str(args.source or "desktop"), scope=scope)
     if args.command == "pull-now":
         return cmd_pull_now(cfg, scope=scope if scope != "all" else "repo")
     if args.command == "push-all":
-        return cmd_push_all(cfg, source=str(args.source or "desktop"), scope=scope)
+        return cmd_push_all(
+            cfg,
+            source=str(args.source or "desktop"),
+            scope=scope,
+            conversation_id=conversation_id,
+        )
     return cmd_pull_diff(cfg, scope=scope)
 
 

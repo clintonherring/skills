@@ -262,6 +262,75 @@ class NocoSyncTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0].get("Rationale"), "Updated rationale")
 
+    def test_push_decisions_conversation_id_create_and_blank_only_update(self) -> None:
+        import nocodb_sync
+
+        decisions_path = ROOT / "memory" / "decisions.md"
+        backup = decisions_path.read_text(encoding="utf-8")
+        self.addCleanup(decisions_path.write_text, backup, "utf-8")
+        decisions_path.write_text(
+            """# Recent decisions
+
+| Date | Decision | Rationale |
+| --- | --- | --- |
+| 2026-10-09 | Conv id provenance | First rationale |
+""",
+            encoding="utf-8",
+        )
+        cfg = nocodb_sync.load_cfg()
+        self.assertEqual(
+            nocodb_sync.cmd_push_decisions(
+                cfg, scope="repo", conversation_id="desktop-uuid-1"
+            ),
+            0,
+        )
+        rows = StandIn.store.get("decisions", [])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].get("ConversationId"), "desktop-uuid-1")
+
+        # Second push with a different id must not overwrite existing ConversationId.
+        decisions_path.write_text(
+            """# Recent decisions
+
+| Date | Decision | Rationale |
+| --- | --- | --- |
+| 2026-10-09 | Conv id provenance | Updated rationale |
+""",
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            nocodb_sync.cmd_push_decisions(
+                cfg, scope="repo", conversation_id="desktop-uuid-2"
+            ),
+            0,
+        )
+        rows = StandIn.store.get("decisions", [])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].get("Rationale"), "Updated rationale")
+        self.assertEqual(rows[0].get("ConversationId"), "desktop-uuid-1")
+
+        # Blank remote ConversationId may be filled on update.
+        rows[0]["ConversationId"] = ""
+        decisions_path.write_text(
+            """# Recent decisions
+
+| Date | Decision | Rationale |
+| --- | --- | --- |
+| 2026-10-09 | Conv id provenance | Third rationale |
+""",
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            nocodb_sync.cmd_push_decisions(
+                cfg, scope="repo", conversation_id="desktop-uuid-3"
+            ),
+            0,
+        )
+        rows = StandIn.store.get("decisions", [])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].get("ConversationId"), "desktop-uuid-3")
+        self.assertEqual(rows[0].get("Rationale"), "Third rationale")
+
     def test_push_now_upserts_one_row_per_project(self) -> None:
         import nocodb_sync
 

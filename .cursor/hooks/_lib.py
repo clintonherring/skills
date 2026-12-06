@@ -312,6 +312,7 @@ def try_push_decisions(
     *,
     reason: str = "",
     scope: str = "repo",
+    conversation_id: str = "",
 ) -> bool:
     root = root or repo_root()
     cfg = cfg or load_config(root)
@@ -319,8 +320,12 @@ def try_push_decisions(
         return False
     if not nocodb_env_ready(cfg):
         return False
+    extra = ["--scope", scope]
+    conv = (conversation_id or "").strip()
+    if conv:
+        extra.extend(["--conversation-id", conv])
     return _run_nocodb_cmd(
-        root, cfg, "push-decisions", reason=reason, extra_args=["--scope", scope]
+        root, cfg, "push-decisions", reason=reason, extra_args=extra
     )
 
 
@@ -372,17 +377,22 @@ def try_push_all(
     reason: str = "",
     source: str = "desktop",
     scope: str = "all",
+    conversation_id: str = "",
 ) -> bool:
     root = root or repo_root()
     cfg = cfg or load_config(root)
     if not nocodb_env_ready(cfg):
         return False
+    extra = ["--source", source, "--scope", scope]
+    conv = (conversation_id or "").strip()
+    if conv:
+        extra.extend(["--conversation-id", conv])
     return _run_nocodb_cmd(
         root,
         cfg,
         "push-all",
         reason=reason,
-        extra_args=["--source", source, "--scope", scope],
+        extra_args=extra,
     )
 
 

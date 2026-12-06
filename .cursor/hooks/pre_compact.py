@@ -26,7 +26,14 @@ def main() -> int:
         root = repo_root()
         cfg = load_config(root)
         conv = conversation_id(payload)
-        try_push_all(root, cfg, reason="preCompact", source="desktop", scope="all")
+        try_push_all(
+            root,
+            cfg,
+            reason="preCompact",
+            source="desktop",
+            scope="all",
+            conversation_id=conv,
+        )
         set_flag(root, cfg, conv, "needs_restore")
         trigger = payload.get("trigger", "auto")
         pct = payload.get("context_usage_percent")

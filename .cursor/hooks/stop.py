@@ -36,7 +36,9 @@ def main() -> int:
             emit({})
             return 0
         if has_flag(root, cfg, conv, "decisions_touched"):
-            if try_push_decisions(root, cfg, reason="stop", scope="all"):
+            if try_push_decisions(
+                root, cfg, reason="stop", scope="all", conversation_id=conv
+            ):
                 clear_flag(root, cfg, conv, "decisions_touched")
         if has_flag(root, cfg, conv, "facts_touched"):
             if try_push_facts(root, cfg, reason="stop", scope="all"):
@@ -50,7 +52,13 @@ def main() -> int:
             or has_flag(root, cfg, conv, "facts_touched")
             or has_flag(root, cfg, conv, "now_touched")
         ):
-            try_push_all(root, cfg, reason="stop-fallback", scope="all")
+            try_push_all(
+                root,
+                cfg,
+                reason="stop-fallback",
+                scope="all",
+                conversation_id=conv,
+            )
         if not has_flag(root, cfg, conv, "dirty_edits"):
             emit({})
             return 0
