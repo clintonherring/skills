@@ -2,22 +2,21 @@
 
 ## Goal
 
-Three application packs ready for Clinton review: **Sezzle**, **Asenium**, **Planet**.
+Four application packs ready for Clinton review: **Sezzle**, **Asenium**, **Planet**, **Elastic**.
 
 ## Active tasks
 
-- `tasks/applications/sezzle-principal-infrastructure-engineer/` (4487928984)
-- `tasks/applications/asenium-cloud-platform-engineer/` (4493661343)
-- `tasks/applications/planet-senior-infrastructure-solutions-engineer/` (4471616824)
+- sezzle-principal-infrastructure-engineer (4487928984)
+- asenium-cloud-platform-engineer (4493661343)
+- planet-senior-infrastructure-solutions-engineer (4471616824)
+- elastic-principal-infrastructure-architect-curriculum (4501534665) — NL €87.3–138.1k
 
 PR #11 · `cursor/sezzle-principal-infra-resume-9b5d`
 
-## Emphasis lock
+## Emphasis lock (Elastic)
 
-- **Sezzle:** AWS/EKS + RCA + AI ops · no Aurora DBA / Golang / Terraform authorship
-- **Asenium:** Azure-first + network security + Entra · no Terraform/Windows/PowerShell/CAF
-- **Planet:** enablement / solutions + K8s incidents + migrations + durable artifacts · no GCP / Terraform-Helm authorship / Go
+Principal architecture + standards · AI tools with owned outcomes · AWS + identity + monitoring · no Terraform/Vault/Elasticsearch authorship claims
 
 ## Next action
 
-Clinton reviews all three; answers open questions; asks for letters/docx/pdf if wanted.
+Clinton reviews all four; answers open questions; asks for letters/docx/pdf if wanted.
