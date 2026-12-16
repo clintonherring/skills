@@ -2,40 +2,25 @@
 
 ## Goal
 
-Get Clinton’s go / answers on the **Sezzle Principal Infrastructure Engineer** pack, then letter and/or docx/pdf only if he asks.
+Two application packs ready for Clinton review: **Sezzle PIE** and **Asenium Cloud Platform Engineer**.
 
-## Active task
+## Active tasks
 
-`tasks/applications/sezzle-principal-infrastructure-engineer/` · PR #11 · branch `cursor/sezzle-principal-infra-resume-9b5d`
+- `tasks/applications/sezzle-principal-infrastructure-engineer/` (LinkedIn 4487928984)
+- `tasks/applications/asenium-cloud-platform-engineer/` (LinkedIn 4493661343, Srikanth Dusi, EU remote 12mo)
 
-## Artifacts
+PR #11 · branch `cursor/sezzle-principal-infra-resume-9b5d`
 
-- JD + match: `tasks/applications/sezzle-principal-infrastructure-engineer/{jd,match}.md`
-- CV: `skills/custom/resume-writer/assets/2026-12-sezzle-principal-infrastructure-engineer.md`
-- Review: `…-review.md` (thresholds met; cv_check 0 FAIL / 0 WARN)
-- Job: https://www.linkedin.com/jobs/view/4487928984/ (Amsterdam)
+## Emphasis lock
 
-## Emphasis (locked until Clinton changes it)
+- **Sezzle:** AWS/EKS + RCA + AI ops tooling + Allan Gray FS. No Aurora DBA / Golang / Terraform authorship.
+- **Asenium:** Azure-first (cert + own client Azure), network security, Entra/identity, docs/handover. No Terraform/Windows/PowerShell/CAF claims.
 
-JET AWS/K8s + RCA · AI investigation/change-review skills · Allan Gray FS infra + VPN resilience. Do **not** claim Aurora DBA, Golang, Terraform, EKS-by-name, Prometheus, Gitlab CI, or unverified scaling/cost/DR.
+## Open questions (shared + role-specific)
 
-## Open questions for Clinton
-
-1. JET AI metrics (time saved, usage counts)?
-2. RDS/Aurora ownership beyond incident tracing? EKS? IaC?
-3. Entra: roughly how many internal users?
-4. Willing to join 24/7 on-call?
-5. Cover letter and/or `.docx`/`.pdf`?
-
-## Constraints
-
-- Facts only from `skills/custom/resume-writer/references/facts.md`
-- Confirm before send; no portfolio/skills-repo links on CV
-
-## Latest
-
-2026-12-16: scanned public GitHub; expanded `resume-writer/references/facts.md` AI proof + JET OneEKS/RDS investigation depth; refreshed Sezzle CV AI/platform lines. Still need Clinton on metrics, on-call, and which public URLs may appear on the CV.
+Sezzle: AI metrics, on-call, public URLs.  
+Asenium: Terraform/Bicep/ARM, Windows/PowerShell/AD GPO/CAF, contract rate/fit, public URLs.
 
 ## Next action
 
-Clinton answers open questions (metrics, on-call, URL allow-list); then optional letter/docs.
+Clinton reviews both drafts; answers open questions; asks for letters/docx/pdf if wanted.
