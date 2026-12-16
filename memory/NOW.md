@@ -2,20 +2,18 @@
 
 ## Goal
 
-Ship **agent-memory** overall + per-repo NocoDB sync: local hooks push-all / pull-diff after compact; Cloud uses MCP compare+fill.
+Sezzle Principal Infrastructure Engineer application pack ready for Clinton review (Amsterdam LinkedIn 4487928984).
 
 ## Active task
 
-- Implemented in `clintonherring/skills`; kit copied to monitoring, opensarcompanion, pocketatc, infrastructure, apex, agentic-dev-bootstrap-android
-- Classification + push-all one-off done (apex/agentic project slugs fixed after mistaken default)
-- opensar-dev / rover still have no kit
+`tasks/applications/sezzle-principal-infrastructure-engineer/`
 
-## Constraints
+## Done
 
-- Confirm before implementing where project rules say so
-- Never commit `.env.nocodb.local`
-- Prefer Auto (Cost) on Ultra
+- `jd.md`, `match.md`
+- CV: `skills/custom/resume-writer/assets/2026-12-sezzle-principal-infrastructure-engineer.md`
+- Review: `…-review.md` (thresholds met; open metric questions remain)
 
 ## Next action
 
-Verify Cloud Agent MCP fill path in a cloud session; optionally install kit into opensar-dev / rover when wanted.
+Clinton reviews draft + gaps; answers open questions; asks for letter and/or docx/pdf if wanted.
