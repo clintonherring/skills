@@ -4,6 +4,10 @@
 
 Cross-repo intent that is not tied to a single project.
 
+## Active elsewhere
+
+- **clintonherring/skills:** Sezzle Principal Infrastructure Engineer CV pack awaiting Clinton review (PR #11).
+
 ## Constraints
 
 - Prefer Auto (Cost) on Ultra
@@ -12,4 +16,4 @@ Cross-repo intent that is not tied to a single project.
 
 ## Next action
 
-(Update when overall intent shifts.)
+No overall-scoped work in flight; repo NOW owns the Sezzle application.

@@ -15,7 +15,7 @@ Each role has a **Brain dump** block (Result / What I did / How) in rough first-
 | Phone | +31 6 27517972 (0627517972) |
 | Email | Clinton.herring@remoteconsulting.eu |
 | Web | https://www.remoteconsulting.eu |
-| Portfolio | None to link. The skills repo is **not** to be used as a portfolio or linked on a CV (Clinton's instruction). |
+| Portfolio | **Public AI repos (approved to mention; URLs on CV/letter only if Clinton says yes for that application):** `clintonherring/job-post-resume-writer`, `clintonherring/agentic-dev-bootstrap-android`, `clintonherring/smma-videos`, `clintonherring/central-guestbook`. Default: describe the work in words and offer a walkthrough. The `clintonherring/skills` repo is public ("my portable skills") but still **do not put its URL on a CV** unless Clinton explicitly overrides (may contain employer-specific investigation detail). |
 | Work status | Dutch residence permit, *Arbeid vrij toegestaan, TWV niet vereist* |
 | Legal form | ZZP (sole proprietor), trading as Remoteconsulting.EU |
 | Language | Native English |
@@ -51,8 +51,9 @@ Presentation rules (Clinton's decisions):
 Brain dump:
 
 - Result: production incidents get a clear root cause instead of a guess (problem management: find the cause, then make sure the fix goes into the standard, not just the ticket), and the way we investigate is written down as reusable AI agent skills so the next person does not start from scratch.
-- What I did: I work on an AWS and Kubernetes platform. When there is a production incident I trace it through infrastructure changes, Datadog, pull requests and CloudTrail. I review infrastructure changes (DNS, IAM, access) before tickets are closed. I built AI agent skills for incident investigation and ticket review. I managed Entra ID for internal users for about a year until identity (Entra, network access, Okta) was brought together under one department.
-- How: Jira and Confluence every day for documentation and task management. Evidence of the AI work is in this repo: `skills/custom/jet-pi-troubleshooter` (correlates Jira timeline, Datadog, GitHub PR history, AWS CloudTrail/Route53, Wiz; worked examples: IAM/ABAC auth, RDS IAM auth, DNS weighted-routing 404s, S3 replication tracing) and `skills/custom/ticket-reviewer` (checks DNS changes, GitHub permissions, change monitoring against independent evidence).
+- What I did: I work on an AWS and Kubernetes platform (JET OneEKS / EKS estate). When there is a production incident I trace it through infrastructure changes, Datadog, pull requests and CloudTrail. I review infrastructure changes (DNS, IAM, access) before tickets are closed. I built AI agent skills for incident investigation and ticket review. I managed Entra ID for internal users for about a year until identity (Entra, network access, Okta) was brought together under one department.
+- How: Jira and Confluence every day for documentation and task management. Evidence of the AI work is authored skills in the public `clintonherring/skills` repo: `skills/custom/jet-pi-troubleshooter` (correlates Jira timeline, Datadog, GitHub PR history, AWS CloudTrail/Route53/CloudWatch, Wiz; documents Terraform apply vs PR-merge timing, shared Helm chart blast radius on OneEKS, Istio gateway / DNS weighted-routing) and `skills/custom/ticket-reviewer` (checks DNS changes, GitHub permissions, change monitoring against independent evidence). Worked examples in-repo: IAM/ABAC auth, RDS IAM auth failures (incl. Terraform DB user provisioning and SSO `AllowRDSLogin`), DNS weighted-routing 404s to OneEKS/Istio, S3 replication tracing.
+- Scope honesty for Sezzle-style JDs: investigation and change-review depth on OneEKS, RDS IAM auth, Terraform-driven changes, and Helm — **not** a claim that Clinton owns Aurora DBA, EKS cluster lifecycle, or Terraform module authorship. Say what the skills prove (evidence-based triage across those layers).
 
 Numbers I can use: about one year on Entra ID. Nothing else (no incident counts, MTTR, team size or product names). Clinton confirmed the JET bullets are accurate and shareable.
 
@@ -106,10 +107,11 @@ Numbers I can use: about 30 people.
 |-------|-------|
 | Store / retail technology | Cisco Meraki (CMSS certified), iPad POS on NewBlack, payment terminals, back-office Macs, MDM/Jamf (how it fits the estate), multi-site rollouts, handover to support |
 | Network and security | Cisco (NGFW, VPN, AnyConnect, proxy, load balancer, WAF), Radware, Raytheon, WAN and data centre design, operational security, C2M2 |
-| Cloud and platform | Azure (Network Engineer Associate), AWS (Certified Solutions Architect – Associate), Kubernetes, Datadog, CloudTrail, VMware, Digital Ocean |
+| Cloud and platform | Azure (Network Engineer Associate), AWS (Certified Solutions Architect – Associate), Kubernetes / OneEKS (EKS) production investigation, Datadog, CloudTrail, CloudWatch, Route53, IAM, RDS IAM auth troubleshooting, Helm chart / Istio gateway correlation, VMware, Digital Ocean |
 | Identity | Entra ID administration for internal users (about a year, JET). Not identity architecture ownership; not Okta admin. |
 | Ways of working | ITIL / ITSM, Jira, Confluence, ServiceNow (store incident management, CGI training), vendor and contract management, business cases, project and design documentation, stakeholder work across business, application, engineering and support |
-| AI | Builds AI agent skills (Cursor) for incident investigation and change review. Do not link the skills repo. |
+| Automation / languages | Python (stdlib tooling for install, JD match, CV check, text extract in public `job-post-resume-writer`); Node.js (CLI/doctor/render pipeline in public `smma-videos`). Not Golang. Terraform: correlates apply/CI evidence in incident investigation; **not** listed as Terraform author/owner. |
+| AI | Designs and ships reusable AI agent skills for Cursor and Claude Code: production incident investigation, ticket/change review, durable agent memory (compaction survival + NocoDB sync), packaged installable skills, multi-skill pipelines with human approval gates, prompt-injection-aware agent practices. Prefer describing the work; public packaged repos may be named (see Portfolio). |
 | Older / historical | Asterisk, SolarWinds, Cisco PIX |
 
 ## Education, certifications, publication
@@ -127,10 +129,36 @@ Not held (do not add): Jamf 200/300, CCNA/CCNP, CISSP, TOGAF, ITIL certificate, 
 
 ## AI proof points (for rule 5 — prove, do not list)
 
-- Wrote reusable AI agent skills at JET that capture how incidents are investigated and tickets reviewed: `jet-pi-troubleshooter`, `ticket-reviewer` (this repo).
-- No portfolio link. Do not reference or link the skills repository on a CV or in a letter; describe the AI work in words and offer to walk through it in an interview.
+Verified from Clinton’s **public** GitHub (2026-12-16 scan of owner public repos) plus authored skills in `clintonherring/skills`:
+
+### Production / ops AI (JET)
+
+- Authored `jet-pi-troubleshooter`: multi-source incident investigation (Jira, Datadog, GitHub PRs, CloudTrail/Route53/CloudWatch, Wiz) with worked examples (RDS IAM auth, DNS weighted routing / OneEKS Istio 404s, S3 replication, IAM/ABAC). Encodes lasting fixes into the skill, not only ticket notes.
+- Authored `ticket-reviewer`: verifies DNS/IAM/access and PR evidence before closing review tickets.
+- Uses / maintains copies of related JET agent skills (e.g. Datadog, AWS, k8s debugger, PagerDuty, load testing, EKS/Sonic migrators) under `skills/jet/` — company tooling context, not personal product claims.
+
+### Packaged / public AI products (portfolio-grade)
+
+- **`clintonherring/job-post-resume-writer` (MIT, public):** end-to-end installable agent skills (`job-post-resume-writer` + `my-voice`); cross-platform installer; privacy separation (personal data outside the repo); `selftest.py` verification; JD match + five-rule `cv_check` + optional docx/pdf. README frames this as a finished, distributable skill.
+- **`clintonherring/agentic-dev-bootstrap-android` (MIT, public):** agent-led kickoff that interviews the user and bootstraps durable Android project structure: tiered context, agent memory, dual Cursor/Claude Code skills, PR-only collaborator guardrails, optional NocoDB/n8n infra.
+- **`clintonherring/smma-videos` (public):** multi-skill video pipeline (readiness DAG, gap protocol, human approval before render/publish); Node CLI (`doctor`, `init`, `readiness`, …); early v0.1 caveat stated in README.
+- **`clintonherring/central-guestbook` (public):** transparency experiment on prompt injection — visiting agents log visits as GitHub issues treated as untrusted data; wired into the other public AI repos.
+
+### Durable agent operations (skills repo, public)
+
+- Agent-memory kit: `memory/NOW.md` + facts/decisions, hooks, NocoDB Agent Memory sync, vault (`ecc.memory.v1`), save/resume session skills — survives compaction and model switches.
+- OpenSAR-related agent skills in the same repo (`opensar-nocodb`, `notam-portal-pull`, `opensar-brand`) — operational agents with captcha handoff and secret hygiene (Runtime Secrets, never stored in NocoDB).
+
+### Personal / other
+
 - Has ideas for making an architect role AI-led (proactive and predictive operations from operational signal). Keep as a mindset line unless Clinton supplies specifics.
 - Personal project: search-and-rescue vision app with the DJI platform to help find lost hikers, running in Docker on a VPS (not Azure; Azure hosts ZZP infrastructure, a separate thing).
+
+### CV / letter usage
+
+- Prefer concrete “what it takes in / what it produces / who uses it” wording (rule 5).
+- Name public packaged repos when useful; put URLs on the CV only if Clinton approves for that application.
+- Do **not** dump the `skills/jet/` company skill list onto a CV. Do **not** invent usage metrics (incidents handled, engineers using the skills) until Clinton answers the open questions.
 
 ## Personal
 
@@ -152,3 +180,9 @@ Not held (do not add): Jamf 200/300, CCNA/CCNP, CISSP, TOGAF, ITIL certificate, 
 ## Numbers I do not have
 
 Do not invent or estimate: revenue, budgets, cost savings, incident counts, MTTR, ticket volumes, team sizes at JET or CGI, Suitsupply store counts, uptime figures other than the VPN, customer satisfaction scores. If a JD wants a number here, ask Clinton for it before writing it.
+
+## Corrections log
+
+| Date | Change |
+|------|--------|
+| 2026-12-16 | Public-repo scan: expanded AI proof points (job-post-resume-writer, agentic-dev-bootstrap-android, smma-videos, central-guestbook); JET OneEKS/RDS IAM/Terraform-correlation investigation depth; Python/Node automation skills; portfolio linking rules clarified. Source: clintonherring public GitHub + authored skills in this repo. |

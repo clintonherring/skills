@@ -4,6 +4,8 @@
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 2026-12-16 | Sezzle PIE CV leads with JET AWS/K8s + incident RCA, AI investigation tooling, and Allan Gray financial-services infra; omit Aurora DBA, Golang, Terraform, named EKS, Prometheus, Gitlab CI, and unverified scaling/cost/DR claims | Map-not-stuff against facts.md; JD wants those depths but Clinton has not verified them — gaps stay in match.md / letter until he answers open questions |
+| 2026-12-05 | On LVNL NOTAM portal captcha/2FA/terms: stop, describe screen, wait for Clinton; resume same session after clear | Skill contract; Cursor expects humans to clear captchas; guessing/solving is disallowed |
 | 2026-11-06 | Install the memory kit into `opensarcompanion` and `pocketatc` by copying from this repo | App repos need compaction survival too; this repo stays the source of truth for the kit |
 | 2026-10-16 | `resume-writer` skill owns the canonical CV fact base and JD workflow; `clinton-cv` keeps the Rituals notes and original extract | One fact file to correct; AI-era rules (ATS layout, map-not-stuff, brain-dump bullets, verified numbers, proven AI) apply to every application |
 | 2026-10-08 | Snapshot `memory/NOW.md` to Noco `now` table on edit (pull-now for Cloud) | Lets Cloud read live intent without merging every session; still checkpoint via git for branch history |
