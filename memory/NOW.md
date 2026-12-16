@@ -32,6 +32,10 @@ JET AWS/K8s + RCA · AI investigation/change-review skills · Allan Gray FS infr
 - Facts only from `skills/custom/resume-writer/references/facts.md`
 - Confirm before send; no portfolio/skills-repo links on CV
 
+## Latest
+
+2026-12-16: scanned public GitHub; expanded `resume-writer/references/facts.md` AI proof + JET OneEKS/RDS investigation depth; refreshed Sezzle CV AI/platform lines. Still need Clinton on metrics, on-call, and which public URLs may appear on the CV.
+
 ## Next action
 
-Wait for Clinton’s review answers; then revise facts/CV and optional letter/docs.
+Clinton answers open questions (metrics, on-call, URL allow-list); then optional letter/docs.

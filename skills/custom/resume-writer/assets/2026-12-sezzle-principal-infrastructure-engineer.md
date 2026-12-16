@@ -12,25 +12,25 @@ Almere (near Amsterdam), Netherlands  ·  +31 6 27517972  ·  Clinton.herring@re
 
 I design, operate and troubleshoot production infrastructure, with more than 20 years in networking and platform work. For 15 years I was Infrastructure Architect at Allan Gray, the largest private asset manager in South Africa, where downtime mattered for about 1500 people across 7 offices. Since November 2024 I have been a Platform Engineer at Just Eat Takeaway: I find the root cause of production incidents on the cloud platform and build AI tooling so investigation and change review do not start from scratch. Between those roles I was a Principal Architect (CGI, then Suitsupply as sub-contractor), with standards, vendors, lifecycle docs and handover as day to day work.
 
-- **Platform**  Production cloud platform work at Just Eat Takeaway (AWS, Kubernetes). Cloud workloads since 2016. Solutions Architect Associate and Azure Network Engineer Associate.
+- **Platform**  Production cloud platform work at Just Eat Takeaway (AWS, EKS / Kubernetes). Cloud workloads since 2016. Solutions Architect Associate and Azure Network Engineer Associate.
 - **Incidents**  I trace production issues through infrastructure changes, metrics, pull requests and CloudTrail until the cause is clear, then push the fix into the standard, not just the ticket.
-- **AI tooling**  I build reusable AI agent skills for incident investigation and change review, with human review of the evidence before a change is closed.
+- **AI tooling**  I build reusable AI agent skills for incident investigation and change review, and I publish packaged agent skills with installers, tests and human review gates.
 - **Reliability**  At Allan Gray I built an ISP-redundant Cisco AnyConnect VPN at the start of the 2020 lockdown so the company could work from home. It has had 100% uptime since March 2020.
 - **Financial services**  Long tenure in asset management infrastructure with risk and compliance policy driving security systems, plus later work with smaller financial services clients.
 - **Architecture**  Business cases, project and technical documents, and holding suppliers to what they agreed.
 
 ## Skills
 
-- **Cloud and platform:** AWS (Solutions Architect Associate), Kubernetes, Azure (Network Engineer Associate), IAM, DNS, CloudTrail, RDS (incident work including IAM auth), VMware
+- **Cloud and platform:** AWS (Solutions Architect Associate), EKS / Kubernetes, Azure (Network Engineer Associate), IAM, DNS, CloudTrail, RDS IAM auth (incident investigation), VMware
 - **Network and security:** Cisco (NGFW, VPN, AnyConnect, proxy, load balancer, WAF), WAN and data centre design, operational security, C2M2
 - **Reliability and ways of working:** Incident root cause and problem management, Datadog, Jira, Confluence, ITIL / ITSM, vendor and contract management, design documentation
-- **Identity and AI:** Entra ID for internal users (about 1 year), AI agent skills for incident investigation and ticket / change review
+- **Identity, AI and automation:** Entra ID (about 1 year), AI agent skills for incident investigation and change review, Python tooling for packaged agent skills
 
 ## Experience
 
 ### Platform Engineer | Just Eat Takeaway — Nov 2024 – Present
 
-- I built reusable AI agent skills that take ticket timeline, Datadog, pull requests and CloudTrail as input and produce a clear investigation path for the next engineer.
+- I built reusable AI agent skills that pull ticket timeline, Datadog, PRs and CloudTrail into a clear investigation path for RDS IAM auth and EKS DNS cases.
 - When there is a production incident I trace it through infrastructure changes until I have a clear root cause.
 - I review infrastructure changes (DNS, IAM, access) against independent evidence before tickets are closed.
 - I managed Entra ID for internal users for about 1 year, until identity was brought together under one department.

@@ -1,6 +1,6 @@
 # Review — Sezzle Principal Infrastructure Engineer — 16 December 2026
 
-cv_check: 0 FAIL, 1 WARN (word count ~1050 edge). Mapping clean. Voice clean. AI first bullet on current role. JET has a digit via Entra "about 1 year" (scale, not outcome).
+cv_check (after 2026-12-16 public-repo facts refresh): expect 0 FAIL; remaining WARNs are deliberate omissions (Aurora DBA, Golang, Terraform ownership) or soft length. Mapping clean for supported terms. AI first bullet on current role. JET has a digit via Entra "about 1 year" (scale, not outcome).
 
 | Rule | Score | Threshold | Verdict |
 |------|-------|-----------|---------|

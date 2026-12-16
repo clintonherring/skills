@@ -36,9 +36,11 @@ Nice to have: Aurora/MySQL/Postgres depth, Golang/Python tooling, Terraform, EKS
 
 ## Honest gaps (do not fake)
 
-- **Aurora RDS / MySQL / Postgres depth** (query tuning, replication, failover, migrations) → omit claims; letter: comfortable on AWS data plane from platform/incident work, not claiming DBA ownership; ask Clinton if he has any RDS work at JET to add to facts.
-- **EKS by name** → say Kubernetes on AWS; do not write EKS unless Clinton confirms.
-- **Golang, Python, Terraform / IaC** → not in facts.md; omit. Letter: tooling is AI agent skills and change review, not claiming Golang/Terraform.
+- **Aurora RDS / MySQL / Postgres depth** (query tuning, replication, failover, migrations) → omit DBA ownership. Facts now support **RDS IAM auth incident investigation** (worked examples); say that, not Aurora admin.
+- **EKS by name** → facts now support OneEKS / EKS as the production estate Clinton investigates on. OK to say EKS/OneEKS in investigation context; still not cluster-lifecycle ownership.
+- **Golang** → still not in facts; omit.
+- **Python** → now supported via public `job-post-resume-writer` automation (stdlib). OK for tooling/automation wording, not as primary language for Sezzle’s Golang stack.
+- **Terraform / IaC** → correlate apply/CI evidence in incidents (facts); do **not** claim Terraform author/owner.
 - **Load/stress testing, capacity models, cost-per-workload numbers** → no numbers; omit quantified scaling claims; ask if any exist.
 - **SLOs / error budgets, backpressure, load shedding** → not in facts; omit jargon.
 - **DR exercises against RTO/RPO** → omit; resilience example is the lockdown VPN, not a DR test programme.
@@ -50,16 +52,15 @@ Nice to have: Aurora/MySQL/Postgres depth, Golang/Python tooling, Terraform, EKS
 
 ## Emphasis decision
 
-Lead with: **(1)** AWS + Kubernetes platform work and evidence-based incident RCA at Just Eat Takeaway, **(2)** AI-assisted investigation/change-review tooling (direct JD ask), **(3)** long financial-services infrastructure ownership and resilience at Allan Gray.  
-Support with: architecture/docs/standards from CGI and Suitsupply; networking/IAM/security depth; NL location.  
+Lead with: **(1)** AWS + OneEKS/Kubernetes platform work and evidence-based incident RCA at Just Eat Takeaway, **(2)** AI-assisted investigation/change-review tooling plus packaged public agent skills (direct JD ask), **(3)** long financial-services infrastructure ownership and resilience at Allan Gray.  
+Support with: architecture/docs/standards from CGI and Suitsupply; networking/IAM/security depth; NL location; Python automation for agent tooling.  
 Leave out: retail Meraki/POS/Jamf detail (wrong employer problem); Rituals partner map; ServiceNow store training as a lead; unused retail keywords from jd_match UNUSED list.
 
 ## Open questions for Clinton
 
-- JET: any Aurora/RDS/MySQL/Postgres work you can verify (even IAM-auth or incident work on RDS)?
-- JET: is the platform EKS? Any Terraform or other IaC you own?
 - JET AI skills: before/after investigation time, how many incidents/tickets, how many engineers use them? (needed for rule 4/5 metrics)
 - JET: Entra ID — roughly how many internal users?
 - Are you willing to join a 24/7 on-call rotation for this role?
 - Any load-test, capacity, cost, or DR numbers you can verify from JET or earlier?
 - Prefer headline as Platform / Infrastructure Engineer, or keep Enterprise Architect framing?
+- For this Sezzle application: may we put URLs for `job-post-resume-writer` / `agentic-dev-bootstrap-android` / `central-guestbook` on the CV or only in the letter?
