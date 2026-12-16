@@ -2,21 +2,17 @@
 
 ## Goal
 
-Four application packs ready for Clinton review: **Sezzle**, **Asenium**, **Planet**, **Elastic**.
+Four application packs are on `main` (PR #11 merged 2026-12-16). Next is Clinton’s review answers, then letters/docx/pdf only if he asks.
 
-## Active tasks
+## Packs on main
 
-- sezzle-principal-infrastructure-engineer (4487928984)
-- asenium-cloud-platform-engineer (4493661343)
-- planet-senior-infrastructure-solutions-engineer (4471616824)
-- elastic-principal-infrastructure-architect-curriculum (4501534665) — NL €87.3–138.1k
+- Sezzle PIE — `tasks/applications/sezzle-principal-infrastructure-engineer/`
+- Asenium Cloud Platform — `tasks/applications/asenium-cloud-platform-engineer/`
+- Planet Senior Infra Solutions — `tasks/applications/planet-senior-infrastructure-solutions-engineer/`
+- Elastic Principal Infra Architect (Curriculum) — `tasks/applications/elastic-principal-infrastructure-architect-curriculum/`
 
-PR #11 · `cursor/sezzle-principal-infra-resume-9b5d`
-
-## Emphasis lock (Elastic)
-
-Principal architecture + standards · AI tools with owned outcomes · AWS + identity + monitoring · no Terraform/Vault/Elasticsearch authorship claims
+CVs under `skills/custom/resume-writer/assets/2026-12-*.md`
 
 ## Next action
 
-Clinton reviews all four; answers open questions; asks for letters/docx/pdf if wanted.
+Clinton answers open questions (metrics, on-call, FT/ZZP, Terraform/Windows/GCP/Vault/ES, URL allow-list); then revise and optional letter/docs per application.
