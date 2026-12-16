@@ -2,25 +2,22 @@
 
 ## Goal
 
-Two application packs ready for Clinton review: **Sezzle PIE** and **Asenium Cloud Platform Engineer**.
+Three application packs ready for Clinton review: **Sezzle**, **Asenium**, **Planet**.
 
 ## Active tasks
 
-- `tasks/applications/sezzle-principal-infrastructure-engineer/` (LinkedIn 4487928984)
-- `tasks/applications/asenium-cloud-platform-engineer/` (LinkedIn 4493661343, Srikanth Dusi, EU remote 12mo)
+- `tasks/applications/sezzle-principal-infrastructure-engineer/` (4487928984)
+- `tasks/applications/asenium-cloud-platform-engineer/` (4493661343)
+- `tasks/applications/planet-senior-infrastructure-solutions-engineer/` (4471616824)
 
-PR #11 · branch `cursor/sezzle-principal-infra-resume-9b5d`
+PR #11 · `cursor/sezzle-principal-infra-resume-9b5d`
 
 ## Emphasis lock
 
-- **Sezzle:** AWS/EKS + RCA + AI ops tooling + Allan Gray FS. No Aurora DBA / Golang / Terraform authorship.
-- **Asenium:** Azure-first (cert + own client Azure), network security, Entra/identity, docs/handover. No Terraform/Windows/PowerShell/CAF claims.
-
-## Open questions (shared + role-specific)
-
-Sezzle: AI metrics, on-call, public URLs.  
-Asenium: Terraform/Bicep/ARM, Windows/PowerShell/AD GPO/CAF, contract rate/fit, public URLs.
+- **Sezzle:** AWS/EKS + RCA + AI ops · no Aurora DBA / Golang / Terraform authorship
+- **Asenium:** Azure-first + network security + Entra · no Terraform/Windows/PowerShell/CAF
+- **Planet:** enablement / solutions + K8s incidents + migrations + durable artifacts · no GCP / Terraform-Helm authorship / Go
 
 ## Next action
 
-Clinton reviews both drafts; answers open questions; asks for letters/docx/pdf if wanted.
+Clinton reviews all three; answers open questions; asks for letters/docx/pdf if wanted.
