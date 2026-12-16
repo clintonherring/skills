@@ -4,6 +4,7 @@
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 2026-12-16 | PQR Senior Platform System Engineer CV leads with cloud/datacentre platform ops, VMware + Kubernetes, and root-cause stability; omit Windows Server/AD/Domain Controllers/SQL, PowerShell, Ansible, KVM, Terraform authorship; do not claim excellent Dutch | Map-not-stuff; JD requires excellent Dutch and a Windows/AD stack not in facts.md — language is a material send gate |
 | 2026-12-16 | Sezzle PIE CV leads with JET AWS/K8s + incident RCA, AI investigation tooling, and Allan Gray financial-services infra; omit Aurora DBA, Golang, Terraform, named EKS, Prometheus, Gitlab CI, and unverified scaling/cost/DR claims | Map-not-stuff against facts.md; JD wants those depths but Clinton has not verified them — gaps stay in match.md / letter until he answers open questions |
 | 2026-12-05 | On LVNL NOTAM portal captcha/2FA/terms: stop, describe screen, wait for Clinton; resume same session after clear | Skill contract; Cursor expects humans to clear captchas; guessing/solving is disallowed |
 | 2026-11-06 | Install the memory kit into `opensarcompanion` and `pocketatc` by copying from this repo | App repos need compaction survival too; this repo stays the source of truth for the kit |
