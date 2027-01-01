@@ -27,6 +27,19 @@ Accumulated patterns and insights from real-world PI investigations.
 - **Post-revert DNS caching**: even after reverting weights, application instances cache old DNS -- scale up/down to force new instances; CS agents need to clear browser cache
 - **PI raise can lag 60-90 minutes behind the causal change** -- always look back further than the PI creation time (PI-33757: change at 08:37, PI raised at 10:19)
 
+## IFA Host Assist During a PI
+- Get the ask in writing: host or how to find it, market/job id, and whether to stop, inspect, or stand by
+- Confirm the live host from Datadog, then from the process list. A prodlike/backup host can still emit similar logs
+- Distinguish live execute logs from `@context.dry_run:true` dry-run logs
+- A named Docker/systemd unit can be inactive while the live job is a host cron process
+- `.bash_history` is incomplete while the operator is still logged in, and can show a previous session
+- Reconstruct commands from Datadog `service:logger` audit and `service:sudo`
+- `ps -aux | grep <name>` is fine for discovery. Before a stop, match the full command line and confirm `/proc/<PID>/cmdline`
+- Stop only the requested PID. Leave other markets/jobs running unless asked otherwise
+- After a job completes, an empty process list means idle. It is not evidence that a restart failed
+- Manual application reruns belong to the owning team. If they ask IFA for start help, ask for the exact command, host, user, directory, and error output
+- See `examples/pi-37785-invoicing-host-assist.md`
+
 ## General Investigation Patterns
 - Terraform apply time != PR merge time -- check CI run timestamps
 - Negative DNS caching extends outages far beyond the actual record gap
